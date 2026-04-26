@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroCollect — Formulaire</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a3a0a; color: #f0ede6;
+      min-height: 100vh;
+    }
+    nav {
+      background: rgba(0,0,0,0.3); padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-size: 1.4rem; font-weight: bold; color: #7ec850; }
+    nav a { color: #f0ede6; text-decoration: none; margin-left: 1.2rem; font-size: 0.9rem; }
+    nav a:hover { color: #7ec850; }
+    .container { max-width: 700px; margin: 2.5rem auto; padding: 0 1.2rem 4rem; }
+    h2 { font-size: 2rem; font-weight: 900; text-align: center; margin-bottom: 0.5rem; }
+    h2 span { color: #7ec850; }
+    .subtitle { text-align: center; color: rgba(240,237,230,0.5); font-size: 0.9rem; margin-bottom: 2rem; }
+    .progress-wrap {
+      background: rgba(255,255,255,0.08);
+      border-radius: 50px; height: 6px;
+      margin-bottom: 0.4rem; overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #5a9e3a, #7ec850);
+      border-radius: 50px; transition: width 0.4s;
+    }
+    .progress-label {
+      text-align: center; font-size: 0.72rem;
+      color: rgba(240,237,230,0.35);
+      font-family: monospace; margin-bottom: 1.8rem;
+    }
+    .step { display: none; }
+    .step.active { display: block; }
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 1.8rem;
+      margin-bottom: 1.2rem;
+      border-top: 3px solid #5a9e3a;
+    }
+    .card-title {
+      font-size: 1rem; font-weight: bold;
+      color: #7ec850; margin-bottom: 1.2rem;
+      font-family: monospace;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .row.one { grid-template-columns: 1fr; }
+    @media(max-width:560px){ .row { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label.lbl {
+      font-size: 0.73rem; font-weight: bold;
+      color: rgba(240,237,230,0.6);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    label.lbl .req { color: #ff6b35; }
+    input, select, textarea {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.13);
+      border-radius: 9px; padding: 10px 13px;
+      color: #f0ede6; font-size: 0.9rem;
+      outline: none; width: 100%;
+      transition: border-color 0.2s;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(240,237,230,0.2); }
+    input:focus, select:focus, textarea:focus {
+      border-color: #7ec850;
+      background: rgba(126,200,80,0.07);
+    }
+    input.err, select.err { border-color: #e53e3e !important; }
+    .err-msg { font-size: 0.7rem; color: #fc8181; font-family: monospace; display: none; }
+    .err-msg.show { display: block; }
+    select { cursor: pointer; }
+    select option { background: #1a3a0a; }
+    textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 4px; }
+    @media(max-width:500px){ .check-grid { grid-template-columns: 1fr; } }
+    .opt {
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 12px;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 9px; cursor: pointer;
+      background: rgba(255,255,255,0.03);
+      transition: all 0.2s; user-select: none; font-size: 0.85rem;
+    }
+    .opt:hover { border-color: rgba(126,200,80,0.5); }
+    .opt input { display: none; }
+    .opt.on { border-color: #7ec850; background: rgba(126,200,80,0.1); color: #7ec850; }
+    .btn-row {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-top: 1.5rem; gap: 1rem;
+    }
+    .btn {
+      padding: 12px 28px; border-radius: 50px;
+      font-weight: bold; font-size: 0.92rem;
+      cursor: pointer; border: none; transition: all 0.2s;
+    }
+    .btn-prev {
+      background: rgba(255,255,255,0.08); color: #f0ede6;
+      border: 1.5px solid rgba(255,255,255,0.2);
+    }
+    .btn-prev:hover { background: rgba(255,255,255,0.15); }
+    .btn-next { background: #5a9e3a; color: white; }
+    .btn-next:hover { background: #7ec850; }
+    .btn-submit {
+      background: linear-gradient(135deg, #c47a3a, #e8c547); color: white;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      padding: 12px 20px; border-radius: 12px;
+      font-size: 0.88rem; font-weight: bold;
+      transform: translateY(60px); opacity: 0;
+      transition: all 0.3s; z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.ok { background: #1a4a1a; border: 1px solid #7ec850; color: #7ec850; }
+    .toast.ko { background: #4a1a1a; border: 1px solid #e53e3e; color: #fc8181; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🌿 AgroCollect</div>
+  <div>
+    <a href="/">Accueil</a>
+    <a href="/formulaire">📋 Enquête</a>
+    <a href="/dashboard">📊 Dashboard</a>
+  </div>
+</nav>
+
+<div class="container">
+  <h2>Enquête <span>AgroCollect</span></h2>
+  <p class="subtitle">Remplissez ce formulaire — Confidentiel & Anonymisé</p>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="pbar" style="width:33%"></div>
+  </div>
+  <div class="progress-label" id="plabel">Étape 1 / 3</div>
+
+  <form id="form" novalidate>
+
+    <!-- ÉTAPE 1 : IDENTITÉ -->
+    <div class="step active" id="s1">
+      <div class="card">
+        <div class="card-title">👤 01 — INFORMATIONS PERSONNELLES</div>
+        <div class="row">
+          <div class="field">
+            <label class="lbl">Nom <span class="req">*</span></label>
+            <input type="text" id="nom" placeholder="ex: Ouédraogo">
+            <span class="err-msg" id="e-nom">Champ requis.</span>
+          </div>
+          <div class="field">
+            <label class="lbl">Prénom <span class="req">*</span></label>
+            <input type="text" id="prenom" placeholder="ex: Issouf">
+            <span class="err-msg" id="e-prenom">Champ requis.</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label class="lbl">Email <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="vous@exemple.com">
+            <span class="err-msg" id="e-email">Email invalide.</span>
+          </div>
+          <div class="field">
+            <label class="lbl">Téléphone</label>
+            <input type="tel" id="tel" placeholder="+226 70 00 00 00">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label class="lbl">Région <span class="req">*</span></label>
+            <select id="region">
+              <option value="">— Choisir —</option>
+              <option>Boucle du Mouhoun</option>
+              <option>Cascades</option>
+              <option>Centre</option>
+              <option>Centre-Est</option>
+              <option>Centre-Nord</option>
+              <option>Centre-Ouest</option>
+              <option>Est</option>
+              <option>Hauts-Bassins</option>
+              <option>Nord</option>
+              <option>Sahel</option>
+              <option>Sud-Ouest</option>
+            </select>
+            <span class="err-msg" id="e-region">Champ requis.</span>
+          </div>
+          <div class="field">
+            <label class="lbl">Genre</label>
+            <select id="sexe">
+              <option value="">— Choisir —</option>
+              <option>Homme</option>
+              <option>Femme</option>
+              <option>Non précisé</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <span></span>
+        <button type="button" class="btn btn-next" onclick="next(1)">Suivant →</button>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 2 : EXPLOITATION -->
+    <div class="step" id="s2">
+      <div class="card">
+        <div class="card-title">🌾 02 — EXPLOITATION AGRICOLE</div>
+        <div class="row">
+          <div class="field">
+            <label class="lbl">Type d'activité <span class="req">*</span></label>
+            <select id="type_activite">
+              <option value="">— Choisir —</option>
+              <option>Agriculture vivrière</option>
+              <option>Maraîchage</option>
+              <option>Élevage bovin</option>
+              <option>Élevage avicole</option>
+              <option>Polyculture-élevage</option>
+              <option>Agriculture commerciale</option>
+            </select>
+            <span class="err-msg" id="e-type">Champ requis.</span>
+          </div>
+          <div class="field">
+            <label class="lbl">Superficie (hectares)</label>
+            <input type="number" id="superficie" min="0" step="0.5" placeholder="ex: 2.5">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label class="lbl">Nombre d'animaux</label>
+            <input type="number" id="animaux" min="0" placeholder="ex: 10">
+          </div>
+          <div class="field">
+            <label class="lbl">Accès à l'eau</label>
+            <select id="eau">
+              <option value="">— Choisir —</option>
+              <option>Irrigation disponible</option>
+              <option>Puits / Forage</option>
+              <option>Eau de pluie uniquement</option>
+              <option>Aucun accès</option>
+            </select>
+          </div>
+        </div>
+        <div class="row one">
+          <div class="field">
+            <label class="lbl">Cultures pratiquées (plusieurs choix)</label>
+            <div class="check-grid" id="cultures">
+              <label class="opt"><input type="checkbox" value="Maïs">🌽 Maïs</label>
+              <label class="opt"><input type="checkbox" value="Sorgho">🌾 Sorgho</label>
+              <label class="opt"><input type="checkbox" value="Mil">🌿 Mil</label>
+              <label class="opt"><input type="checkbox" value="Riz">🍚 Riz</label>
+              <label class="opt"><input type="checkbox" value="Arachide">🥜 Arachide</label>
+              <label class="opt"><input type="checkbox" value="Coton">☁️ Coton</label>
+              <label class="opt"><input type="checkbox" value="Légumes">🥬 Légumes</label>
+              <label class="opt"><input type="checkbox" value="Fruits">🍊 Fruits</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-prev" onclick="prev(2)">← Précédent</button>
+        <button type="button" class="btn btn-next" onclick="next(2)">Suivant →</button>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 3 : PROBLÈMES -->
+    <div class="step" id="s3">
+      <div class="card">
+        <div class="card-title">⚠️ 03 — DÉFIS & VALIDATION</div>
+        <div class="row one">
+          <div class="field">
+            <label class="lbl">Principaux problèmes (plusieurs choix)</label>
+            <div class="check-grid" id="problemes">
+              <label class="opt"><input type="checkbox" value="Sécheresse">💧 Sécheresse</label>
+              <label class="opt"><input type="checkbox" value="Ravageurs">🐛 Ravageurs</label>
+              <label class="opt"><input type="checkbox" value="Marché">🏪 Accès au marché</label>
+              <label class="opt"><input type="checkbox" value="Financement">💰 Financement</label>
+              <label class="opt"><input type="checkbox" value="Intrants">🧪 Intrants coûteux</label>
+              <label class="opt"><input type="checkbox" value="Climat">🌡️ Changement climatique</label>
+            </div>
+          </div>
+        </div>
+        <div class="row one" style="margin-top:1rem">
+          <div class="field">
+            <label class="lbl">Commentaires / Suggestions</label>
+            <textarea id="commentaire" placeholder="Partagez vos observations..."></textarea>
+          </div>
+        </div>
+        <div class="row one" style="margin-top:0.8rem">
+          <label class="opt" id="consent_opt">
+            <input type="checkbox" id="consent">
+            ✅ J'accepte que mes données soient utilisées à des fins de recherche agricole.
+          </label>
+          <span class="err-msg" id="e-consent">Vous devez accepter pour continuer.</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-prev" onclick="prev(3)">← Précédent</button>
+        <button type="button" class="btn btn-submit" id="btnSubmit" onclick="soumettre()">
+          🌿 Soumettre l'enquête
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  document.querySelectorAll('.opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const inp = opt.querySelector('input');
+      if (!inp) return;
+      inp.checked = !inp.checked;
+      opt.classList.toggle('on', inp.checked);
+    });
+  });
+
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('s'+n).classList.add('active');
+    const pct = (n/3)*100;
+    document.getElementById('pbar').style.width = pct+'%';
+    document.getElementById('plabel').textContent = 'Étape '+n+' / 3';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function chk(id, errId, test, msg) {
+    const el = document.getElementById(id);
+    const em = document.getElementById(errId);
+    const ok = test(el.value.trim());
+    el.classList.toggle('err', !ok);
+    if(em){ em.textContent=msg; em.classList.toggle('show',!ok); }
+    return ok;
+  }
+
+  function next(from) {
+    let ok = true;
+    if (from === 1) {
+      ok = chk('nom','e-nom', v=>v, 'Champ requis.') & ok;
+      ok = chk('prenom','e-prenom', v=>v, 'Champ requis.') & ok;
+      ok = chk('email','e-email', v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Email invalide.') & ok;
+      ok = chk('region','e-region', v=>v, 'Champ requis.') & ok;
+    }
+    if (from === 2) {
+      ok = chk('type_activite','e-type', v=>v, 'Champ requis.') & ok;
+    }
+    if (ok) showStep(from+1);
+  }
+
+  function prev(from) { showStep(from-1); }
+
+  async function soumettre() {
+    const consent = document.getElementById('consent').checked;
+    const em = document.getElementById('e-consent');
+    if (!consent) { em.classList.add('show'); return; }
+    em.classList.remove('show');
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true; btn.textContent = '⏳ Envoi...';
+
+    const cultures  = [...document.querySelectorAll('#cultures input:checked')].map(i=>i.value);
+    const problemes = [...document.querySelectorAll('#problemes input:checked')].map(i=>i.value);
+
+    const payload = {
+      nom:           document.getElementById('nom').value.trim(),
+      prenom:        document.getElementById('prenom').value.trim(),
+      email:         document.getElementById('email').value.trim(),
+      telephone:     document.getElementById('tel').value.trim(),
+      region:        document.getElementById('region').value,
+      sexe:          document.getElementById('sexe').value,
+      type_activite: document.getElementById('type_activite').value,
+      superficie:    document.getElementById('superficie').value,
+      animaux:       document.getElementById('animaux').value,
+      eau:           document.getElementById('eau').value,
+      cultures,
+      problemes,
+      commentaire:   document.getElementById('commentaire').value.trim(),
+    };
+
+    try {
+      const res = await fetch('/soumettre', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast('✅ Enquête soumise ! Ref: '+data.id, 'ok');
+        setTimeout(()=> window.location.href='/merci?ref='+data.id, 1500);
+      } else {
+        toast('⚠️ Erreur : '+data.message, 'ko');
+        btn.disabled=false;
+        btn.textContent='🌿 Soumettre l\'enquête';
+      }
+    } catch(e) {
+      toast('❌ Erreur réseau. Réessayez.', 'ko');
+      btn.disabled=false;
+      btn.textContent='🌿 Soumettre l\'enquête';
+    }
+  }
+
+  function toast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent=msg; t.className='toast '+type;
+    setTimeout(()=>t.classList.add('show'),10);
+    setTimeout(()=>t.classList.remove('show'),3500);
+  }
+</script>
+</body>
+</html>

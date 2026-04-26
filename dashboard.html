@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroCollect — Dashboard</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a3a0a; color: #f0ede6;
+      min-height: 100vh;
+    }
+    nav {
+      background: rgba(0,0,0,0.3); padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-size: 1.4rem; font-weight: bold; color: #7ec850; }
+    nav a { color: #f0ede6; text-decoration: none; margin-left: 1.2rem; font-size: 0.9rem; }
+    nav a:hover { color: #7ec850; }
+    .container { max-width: 960px; margin: 2rem auto; padding: 0 1.2rem 4rem; }
+    h2 { font-size: 2rem; font-weight: 900; margin-bottom: .4rem; }
+    h2 span { color: #7ec850; }
+    .sub { color: rgba(240,237,230,.45); font-size: .88rem; margin-bottom: 2rem; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 14px; padding: 1.4rem; text-align: center;
+    }
+    .stat-num { font-size: 2.4rem; font-weight: 900; color: #7ec850; display: block; }
+    .stat-lbl {
+      font-size: .78rem; color: rgba(240,237,230,.45);
+      font-family: monospace; text-transform: uppercase; letter-spacing: .06em;
+    }
+    .regions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+      gap: 1rem; margin-bottom: 2rem;
+    }
+    .reg-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px; padding: 1rem 1.2rem;
+    }
+    .reg-name { font-size: .85rem; margin-bottom: .5rem; color: rgba(240,237,230,.7); }
+    .reg-bar-wrap {
+      background: rgba(255,255,255,.08);
+      border-radius: 50px; height: 6px; overflow: hidden;
+    }
+    .reg-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #5a9e3a, #7ec850);
+      border-radius: 50px;
+    }
+    .reg-count { font-size: .75rem; color: #7ec850; font-family: monospace; margin-top: .3rem; }
+    .table-wrap {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px; overflow: hidden;
+    }
+    .table-head {
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .table-head h3 { font-size: 1rem; color: #7ec850; font-family: monospace; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 10px 14px; text-align: left;
+      font-size: .72rem; color: rgba(240,237,230,.4);
+      text-transform: uppercase; letter-spacing: .06em;
+      font-family: monospace;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    td {
+      padding: 11px 14px; font-size: .85rem;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      color: rgba(240,237,230,.8);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.03); }
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 50px; font-size: .72rem; font-weight: bold;
+      background: rgba(126,200,80,.15); color: #7ec850;
+      border: 1px solid rgba(126,200,80,.25);
+    }
+    .empty {
+      text-align: center; padding: 3rem;
+      color: rgba(240,237,230,.3); font-size: .9rem;
+    }
+    .empty a { color: #7ec850; }
+    footer {
+      text-align: center; padding: 1.5rem;
+      font-size: .72rem; color: rgba(240,237,230,.25);
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🌿 AgroCollect</div>
+  <div>
+    <a href="/">Accueil</a>
+    <a href="/formulaire">📋 Enquête</a>
+  </div>
+</nav>
+
+<div class="container">
+  <h2>Tableau de <span>bord</span></h2>
+  <p class="sub">Résultats en temps réel — {{ total }} répondant(s)</p>
+
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-num">{{ total }}</span>
+      <span class="stat-lbl">Total répondants</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">{{ regions|length }}</span>
+      <span class="stat-lbl">Régions couvertes</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">{{ activites|length }}</span>
+      <span class="stat-lbl">Types d'activités</span>
+    </div>
+  </div>
+
+  {% if regions %}
+  <h3 style="margin-bottom:1rem;font-size:1rem;color:#7ec850;font-family:monospace;">
+    📍 RÉPARTITION PAR RÉGION
+  </h3>
+  <div class="regions">
+    {% for reg, count in regions.items() %}
+    <div class="reg-card">
+      <div class="reg-name">{{ reg }}</div>
+      <div class="reg-bar-wrap">
+        <div class="reg-bar" style="width:{{ (count/total*100)|int }}%"></div>
+      </div>
+      <div class="reg-count">{{ count }} répondant(s) — {{ (count/total*100)|int }}%</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="table-wrap">
+    <div class="table-head">
+      <h3>📋 TOUTES LES RÉPONSES</h3>
+      <span style="font-size:.78rem;color:rgba(240,237,230,.35);font-family:monospace;">
+        {{ total }} entrée(s)
+      </span>
+    </div>
+    {% if records %}
+    <table>
+      <thead>
+        <tr>
+          <th>Réf.</th>
+          <th>Date</th>
+          <th>Nom</th>
+          <th>Région</th>
+          <th>Activité</th>
+          <th>Superficie</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records|reverse %}
+        <tr>
+          <td><span class="badge">{{ r.id }}</span></td>
+          <td>{{ r.date }}</td>
+          <td>{{ r.prenom }} {{ r.nom }}</td>
+          <td>{{ r.region }}</td>
+          <td>{{ r.activite }}</td>
+          <td>{{ r.superficie }} ha</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+      🌱 Aucune donnée pour l'instant.<br>
+      <a href="/formulaire">Remplir la première enquête →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<footer>TP INF232 EC2 — AgroCollect v1.0</footer>
+</body>
+</html>
